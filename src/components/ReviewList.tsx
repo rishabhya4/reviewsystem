@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { Review } from '../lib/supabase';
+import { Review } from '../lib/localStorage';
 
 interface ReviewListProps {
   reviews: Review[];

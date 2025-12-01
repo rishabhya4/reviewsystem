@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase, Review } from './lib/supabase';
+import { Review, getReviews, addReview } from './lib/localStorage';
 import ReviewForm from './components/ReviewForm';
 import ReviewList from './components/ReviewList';
 
@@ -7,15 +7,10 @@ function App() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchReviews = async () => {
+  const fetchReviews = () => {
     try {
-      const { data, error } = await supabase
-        .from('reviews')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      setReviews(data || []);
+      const data = getReviews();
+      setReviews(data);
     } catch (error) {
       console.error('Error fetching reviews:', error);
     } finally {
@@ -32,16 +27,12 @@ function App() {
     comment: string,
     rating: number
   ) => {
-    const { data, error } = await supabase
-      .from('reviews')
-      .insert([{ username, comment, rating }])
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    if (data) {
-      setReviews([data, ...reviews]);
+    try {
+      const newReview = addReview(username, comment, rating);
+      setReviews([newReview, ...reviews]);
+    } catch (error) {
+      console.error('Error adding review:', error);
+      throw error;
     }
   };
 
